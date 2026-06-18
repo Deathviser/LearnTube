@@ -1,0 +1,20 @@
+/* ======================================================
+   DASHBOARD — Stats Grid & Stat Cards
+====================================================== */
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.stat-card {
+  background: var(--surface); border-radius: var(--radius);
+  border: 1px solid var(--border); padding: 20px 22px;
+  box-shadow: var(--shadow2);
+}
+.stat-label { font-size: 12px; font-weight: 600; color: var(--slate); letter-spacing: .4px; text-transform: uppercase; }
+.stat-value { font-family: 'Outfit', sans-serif; font-size: 32px; font-weight: 800; color: var(--text); margin-top: 6px; }
+.stat-change { font-size: 12px; margin-top: 6px; font-weight: 500; }
+.stat-change.up { color: var(--teal2); }
+.stat-change.down { color: var(--rose); }
+.stat-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 14px;
+}
+.stat-icon svg { width: 20px; height: 20px; }

@@ -1,0 +1,799 @@
+// =====================================================
+//  STATE
+// =====================================================
+let currentUser = null;
+let currentRole = 'student';
+let signupRole = 'student';
+let currentPage = '';
+let activeDoubtIndex = null;
+let activeSubmissionIndex = null;
+let activeIssueIndex = null;
+let previousPage = '';
+ 
+const COLORS = {
+  student: '#00C9A7', teacher: '#7C6FFF', admin: '#F5A623'
+};
+ 
+const EMOJIS = ['🧠','⚛️','🐍','📊','🎨','🔬','📐','💻','🌐','🤖'];
+const BANNERS = [
+  'linear-gradient(135deg,#0F2D2A,#0D3B30)',
+  'linear-gradient(135deg,#1A1040,#2D1B6E)',
+  'linear-gradient(135deg,#2B1A00,#5C3800)',
+  'linear-gradient(135deg,#1A0A2E,#3D1A6E)',
+  'linear-gradient(135deg,#0D2035,#1A3F5C)',
+];
+ 
+// =====================================================
+//  DATA
+// =====================================================
+let courses = [
+  {
+    id:1, title:'React Fundamentals', teacher:'Prof. Arjun Mehta',
+    institute:'IIT Delhi', progress:68, emoji:'⚛️', banner:1,
+    category:'Programming',
+    skills:['JSX','Components','Hooks','State Management','Props'],
+    desc:'Master the core concepts of React.js from scratch to building real-world applications.',
+    assignments:[
+      {id:1,title:'Todo App with Hooks',due:'June 20, 2025',status:'submitted',score:82,feedback:'Good work on useEffect!'},
+      {id:2,title:'Custom Hook Implementation',due:'June 27, 2025',status:'pending',score:null,feedback:null},
+      {id:3,title:'Context API Project',due:'July 4, 2025',status:'not-started',score:null,feedback:null},
+    ],
+    tests:[
+      {id:1,title:'Quiz 1: JSX & Components',date:'June 10',score:90,total:100},
+      {id:2,title:'Quiz 2: State & Props',date:'June 15',score:78,total:100},
+      {id:3,title:'Mid-term Test',date:'July 1',score:null,total:100},
+    ],
+    doubts:[
+      {id:1,student:'Riya Sharma',question:'How does useEffect dependency array work?',answer:'The dependency array tells React when to re-run the effect. An empty array [] means run once on mount. Adding values means run when those values change.',answered:true},
+      {id:2,student:'Aarav Singh',question:'When should I use useState vs useReducer?',answer:null,answered:false},
+    ]
+  },
+  {
+    id:2, title:'Python for Beginners', teacher:'Prof. Priya Joshi',
+    institute:'NIT Trichy', progress:45, emoji:'🐍', banner:0,
+    category:'Programming',
+    skills:['Variables','Loops','Functions','OOP','File I/O'],
+    desc:'A comprehensive introduction to Python programming for absolute beginners.',
+    assignments:[
+      {id:1,title:'Basic Calculator',due:'June 18, 2025',status:'submitted',score:95,feedback:'Excellent solution!'},
+      {id:2,title:'File Processing Script',due:'June 25, 2025',status:'pending',score:null,feedback:null},
+    ],
+    tests:[
+      {id:1,title:'Quiz 1: Syntax Basics',date:'June 8',score:88,total:100},
+    ],
+    doubts:[
+      {id:1,student:'Kabir Nair',question:'What is the difference between list and tuple?',answer:null,answered:false},
+    ]
+  },
+  {
+    id:3, title:'Data Science Intro', teacher:'Dr. Sanjay Verma',
+    institute:'BITS Pilani', progress:30, emoji:'📊', banner:2,
+    category:'Data Science',
+    skills:['Pandas','NumPy','Matplotlib','Statistics','ML Basics'],
+    desc:'Begin your data science journey with hands-on Python data analysis.',
+    assignments:[
+      {id:1,title:'EDA on Titanic Dataset',due:'June 22, 2025',status:'not-started',score:null,feedback:null},
+    ],
+    tests:[],
+    doubts:[]
+  },
+  {
+    id:4, title:'UX Design Basics', teacher:'Ms. Ananya Krishnan',
+    institute:'NIFT Delhi', progress:15, emoji:'🎨', banner:3,
+    category:'Design',
+    skills:['User Research','Wireframing','Prototyping','Figma','Usability'],
+    desc:'Learn the fundamentals of UX design and create user-centered digital experiences.',
+    assignments:[],
+    tests:[],
+    doubts:[]
+  },
+  {
+    id:5, title:'Machine Learning A-Z', teacher:'Dr. Rahul Bose',
+    institute:'ISI Kolkata', progress:5, emoji:'🤖', banner:4,
+    category:'Data Science',
+    skills:['Regression','Classification','Clustering','Neural Nets','Sklearn'],
+    desc:'A complete ML course covering theory and practical implementation.',
+    assignments:[],
+    tests:[],
+    doubts:[]
+  },
+];
+ 
+let users = [
+  {id:1,name:'Aisha Verma',email:'aisha@email.com',role:'student',status:'online',joined:'Jan 12, 2025'},
+  {id:2,name:'Rohan Gupta',email:'rohan@email.com',role:'student',status:'offline',joined:'Feb 3, 2025'},
+  {id:3,name:'Priya Sharma',email:'priya@email.com',role:'teacher',status:'online',joined:'Dec 1, 2024'},
+  {id:4,name:'Arjun Mehta',email:'arjun@email.com',role:'teacher',status:'online',joined:'Nov 15, 2024'},
+  {id:5,name:'Kavya Nair',email:'kavya@email.com',role:'student',status:'online',joined:'Mar 20, 2025'},
+  {id:6,name:'Dev Patel',email:'dev@email.com',role:'student',status:'offline',joined:'Apr 5, 2025'},
+  {id:7,name:'Neha Joshi',email:'neha@email.com',role:'teacher',status:'offline',joined:'Jan 28, 2025'},
+  {id:8,name:'Siddharth Rao',email:'siddharth@email.com',role:'student',status:'online',joined:'May 10, 2025'},
+];
+ 
+let issues = [
+  {id:1,title:'Video playback failing on mobile',user:'Aisha Verma',priority:'critical',status:'open',desc:'Students are unable to play course videos on iOS Safari. Affects approximately 200 users.',date:'June 15, 2025',resolved:false},
+  {id:2,title:'Assignment submission deadline not syncing',user:'Rohan Gupta',priority:'high',status:'open',desc:'The due date shown in assignments does not match what was set by the teacher.',date:'June 14, 2025',resolved:false},
+  {id:3,title:'Email notifications delayed',user:'Kavya Nair',priority:'medium',status:'open',desc:'Students are receiving assignment graded notifications 24+ hours after the teacher grades.',date:'June 13, 2025',resolved:false},
+  {id:4,title:'Course progress not updating',user:'Dev Patel',priority:'high',status:'open',desc:'Progress bar shows 0% even after completing multiple lessons.',date:'June 12, 2025',resolved:false},
+];
+ 
+let allDoubts = [
+  {id:1,courseId:1,student:'You',question:'How does useEffect dependency array work?',answer:'The dependency array tells React when to re-run the effect.',answered:true,course:'React Fundamentals'},
+  {id:2,courseId:2,student:'You',question:'What is the difference between a module and a package in Python?',answer:null,answered:false,course:'Python for Beginners'},
+];
+ 
+// =====================================================
+//  AUTH
+// =====================================================
+function switchRole(role) {
+  currentRole = role;
+  const colors = { student: '#00C9A7', teacher: '#7C6FFF', admin: '#F5A623' };
+  document.querySelectorAll('#auth-login-panel .role-tab').forEach(t => {
+    t.classList.remove('active');
+    t.style.setProperty('--active-tab-color', colors[role]);
+  });
+  document.querySelector(`#auth-login-panel [data-role="${role}"]`).classList.add('active');
+ 
+  const titles = { student: 'Welcome back, Student', teacher: 'Teacher Portal', admin: 'Admin Access' };
+  const descs = { student: 'Log in to continue your learning journey', teacher: 'Manage your courses and students', admin: 'Platform management and oversight' };
+  document.getElementById('login-title').textContent = titles[role];
+  document.getElementById('login-desc').textContent = descs[role];
+ 
+  const signupLink = document.getElementById('signup-link');
+  const adminNote = document.getElementById('admin-note');
+  if (role === 'admin') {
+    signupLink.style.display = 'none';
+    adminNote.classList.remove('hidden');
+  } else {
+    signupLink.style.display = '';
+    adminNote.classList.add('hidden');
+  }
+ 
+  // Pre-fill for demo
+  const emails = { student: 'student@learntube.com', teacher: 'teacher@learntube.com', admin: 'admin@learntube.com' };
+  document.getElementById('login-email').value = emails[role];
+}
+ 
+function switchSignupRole(role) {
+  signupRole = role;
+  document.querySelectorAll('#auth-signup-panel .role-tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`#auth-signup-panel [data-role="${role}"]`).classList.add('active');
+  document.getElementById('signup-desc').textContent = `Join LearnTube as a ${role.charAt(0).toUpperCase()+role.slice(1)}`;
+  const instGroup = document.getElementById('signup-institute-group');
+  role === 'teacher' ? instGroup.classList.remove('hidden') : instGroup.classList.add('hidden');
+}
+ 
+function showSignup() {
+  document.getElementById('auth-login-panel').classList.add('hidden');
+  document.getElementById('auth-signup-panel').classList.remove('hidden');
+}
+function showLogin() {
+  document.getElementById('auth-signup-panel').classList.add('hidden');
+  document.getElementById('auth-login-panel').classList.remove('hidden');
+}
+ 
+function handleLogin() {
+  const email = document.getElementById('login-email').value;
+  if (!email) { toast('Please enter your email.'); return; }
+  const names = { student:'Aarav Singh', teacher:'Prof. Arjun Mehta', admin:'Platform Admin' };
+  currentUser = { name: names[currentRole], role: currentRole, email };
+  bootApp();
+}
+ 
+function handleSignup() {
+  const name = document.getElementById('signup-name').value;
+  const email = document.getElementById('signup-email').value;
+  const phone = document.getElementById('signup-phone').value;
+  if (!name || !email || !phone) { toast('Please fill all required fields.'); return; }
+  toast('Account created! Please log in.');
+  showLogin();
+}
+ 
+function handleLogout() {
+  document.getElementById('app-shell').style.display = 'none';
+  document.getElementById('auth-container').style.display = 'flex';
+  switchRole('student');
+}
+ 
+// =====================================================
+//  BOOT APP
+// =====================================================
+function bootApp() {
+  document.getElementById('auth-container').style.display = 'none';
+  document.getElementById('app-shell').style.display = 'flex';
+ 
+  const role = currentUser.role;
+  const color = COLORS[role];
+ 
+  // Avatar
+  const av = document.getElementById('sb-avatar');
+  av.textContent = currentUser.name.split(' ').map(w=>w[0]).join('').slice(0,2);
+  av.style.background = color;
+  document.getElementById('sb-name').textContent = currentUser.name;
+  document.getElementById('sb-role').textContent = role.charAt(0).toUpperCase()+role.slice(1);
+ 
+  // Build nav
+  buildNav(role);
+ 
+  // Show/hide role sections
+  document.getElementById('student-pages').classList.add('hidden');
+  document.getElementById('teacher-pages').classList.add('hidden');
+  document.getElementById('admin-pages').classList.add('hidden');
+  document.getElementById(`${role}-pages`).classList.remove('hidden');
+ 
+  // Init data
+  if (role === 'student') {
+    renderCourseGrid();
+    renderContinueLearning();
+    renderAllDoubts();
+    navTo('student-dashboard');
+  } else if (role === 'teacher') {
+    renderTeacherCourses();
+    renderTeacherSubmissions();
+    renderTeacherDoubts();
+    navTo('teacher-dashboard');
+  } else {
+    renderUsersTable();
+    renderIssues();
+    navTo('admin-dashboard');
+  }
+}
+ 
+// =====================================================
+//  NAV
+// =====================================================
+const navConfigs = {
+  student: [
+    { section: 'Main', items: [
+      { id:'student-dashboard', label:'Dashboard', icon:iconHome },
+      { id:'student-courses', label:'My Courses', icon:iconBook },
+      { id:'student-doubts', label:'My Doubts', icon:iconMsg, badge:2 },
+    ]},
+    { section: 'Account', items: [
+      { id:'student-profile', label:'Profile', icon:iconUser },
+    ]},
+  ],
+  teacher: [
+    { section: 'Main', items: [
+      { id:'teacher-dashboard', label:'Dashboard', icon:iconHome },
+      { id:'teacher-courses', label:'My Courses', icon:iconBook },
+      { id:'teacher-submissions', label:'Submissions', icon:iconCheck, badge:18 },
+      { id:'teacher-doubts', label:'Student Doubts', icon:iconMsg, badge:7 },
+    ]},
+  ],
+  admin: [
+    { section: 'Main', items: [
+      { id:'admin-dashboard', label:'Dashboard', icon:iconHome },
+      { id:'admin-users', label:'All Users', icon:iconUser },
+      { id:'admin-issues', label:'Issues', icon:iconAlert, badge:12 },
+    ]},
+  ],
+};
+ 
+function buildNav(role) {
+  const nav = document.getElementById('sidebar-nav');
+  nav.innerHTML = '';
+  navConfigs[role].forEach(section => {
+    const lbl = document.createElement('div');
+    lbl.className = 'nav-section-label';
+    lbl.textContent = section.section;
+    nav.appendChild(lbl);
+    section.items.forEach(item => {
+      const btn = document.createElement('button');
+      btn.className = 'nav-item';
+      btn.id = `nav-${item.id}`;
+      btn.onclick = () => navTo(item.id);
+      btn.innerHTML = `${item.icon()} <span>${item.label}</span>${item.badge ? `<span class="nav-badge">${item.badge}</span>` : ''}`;
+      nav.appendChild(btn);
+    });
+  });
+}
+ 
+function navTo(pageId) {
+  previousPage = currentPage;
+  currentPage = pageId;
+  // Deactivate all navs
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+ 
+  const navBtn = document.getElementById(`nav-${pageId}`);
+  if (navBtn) navBtn.classList.add('active');
+ 
+  const page = document.getElementById(`page-${pageId}`);
+  if (page) page.classList.add('active');
+ 
+  // Topbar title
+  const labels = {
+    'student-dashboard':'Dashboard','student-courses':'My Courses',
+    'course-detail':'Course Detail','student-doubts':'My Doubts',
+    'teacher-dashboard':'Dashboard','teacher-courses':'My Courses',
+    'teacher-submissions':'Submissions','teacher-doubts':'Student Doubts',
+    'admin-dashboard':'Dashboard','admin-users':'All Users','admin-issues':'Issues',
+  };
+  document.getElementById('topbar-title').textContent = labels[pageId] || pageId;
+}
+ 
+function goBack() {
+  if (previousPage) navTo(previousPage);
+  else navTo(currentUser.role + '-courses');
+}
+ 
+// =====================================================
+//  STUDENT: COURSES
+// =====================================================
+function renderCourseGrid() {
+  const grid = document.getElementById('courses-grid');
+  grid.innerHTML = courses.map(c => `
+    <div class="course-card" onclick="openCourse(${c.id})">
+      <div class="course-banner" style="background:${BANNERS[c.banner]}">
+        <span class="course-banner-emoji">${c.emoji}</span>
+      </div>
+      <div class="course-card-body">
+        <div class="course-title">${c.title}</div>
+        <div class="course-teacher">${c.teacher} · ${c.institute}</div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-label"><span>Progress</span><span>${c.progress}%</span></div>
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" style="width:${c.progress}%;background:var(--teal)"></div>
+          </div>
+        </div>
+        <div class="course-skills">
+          ${c.skills.slice(0,4).map(s=>`<span class="skill-chip">${s}</span>`).join('')}
+          ${c.skills.length > 4 ? `<span class="skill-chip">+${c.skills.length-4}</span>` : ''}
+        </div>
+      </div>
+      <div class="course-card-footer">
+        <span class="badge badge-teal">${c.category}</span>
+        <span style="font-size:12px;color:var(--slate);font-weight:600">${c.assignments.filter(a=>a.status==='pending').length} pending</span>
+      </div>
+    </div>
+  `).join('');
+}
+ 
+function renderContinueLearning() {
+  const el = document.getElementById('continue-learning-list');
+  const recent = courses.slice(0,3);
+  el.innerHTML = recent.map(c => `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;cursor:pointer" onclick="openCourse(${c.id})">
+      <div style="width:40px;height:40px;border-radius:10px;background:${BANNERS[c.banner]};display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">${c.emoji}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13.5px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.title}</div>
+        <div class="progress-bar-wrap" style="margin-bottom:0;margin-top:5px">
+          <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${c.progress}%;background:var(--teal)"></div></div>
+        </div>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:var(--teal);flex-shrink:0">${c.progress}%</div>
+    </div>
+  `).join('');
+}
+ 
+function openCourse(courseId) {
+  const c = courses.find(x=>x.id===courseId);
+  if (!c) return;
+  navTo('course-detail');
+  document.getElementById('topbar-title').textContent = c.title;
+  renderCourseDetail(c);
+}
+ 
+function renderCourseDetail(c) {
+  const el = document.getElementById('course-detail-content');
+  el.innerHTML = `
+    <div class="card" style="margin-bottom:20px">
+      <div style="height:160px;background:${BANNERS[c.banner]};border-radius:var(--radius) var(--radius) 0 0;display:flex;align-items:center;justify-content:center;font-size:72px">${c.emoji}</div>
+      <div class="card-body">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap">
+          <div>
+            <h2 style="font-family:'Outfit',sans-serif;font-size:24px;font-weight:800">${c.title}</h2>
+            <div style="font-size:13px;color:var(--slate);margin-top:4px">${c.teacher} · ${c.institute}</div>
+            <p style="font-size:14px;color:var(--slate2);margin-top:10px;max-width:560px;line-height:1.7">${c.desc}</p>
+          </div>
+          <div style="min-width:160px">
+            <div style="font-size:12px;font-weight:700;color:var(--slate);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px">Your Progress</div>
+            <div style="font-family:'Outfit',sans-serif;font-size:36px;font-weight:800;color:var(--teal)">${c.progress}%</div>
+            <div class="progress-bar-track" style="margin-top:6px;height:8px">
+              <div class="progress-bar-fill" style="width:${c.progress}%;background:var(--teal)"></div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:16px">
+          <span style="font-size:12px;font-weight:700;color:var(--slate);margin-right:4px">Skills:</span>
+          ${c.skills.map(s=>`<span class="skill-chip">${s}</span>`).join('')}
+        </div>
+      </div>
+    </div>
+ 
+    <div class="section-tabs" id="course-tabs-${c.id}">
+      <button class="section-tab active" onclick="switchTab(${c.id},'content',this)">📚 Content</button>
+      <button class="section-tab" onclick="switchTab(${c.id},'assignments',this)">📝 Assignments</button>
+      <button class="section-tab" onclick="switchTab(${c.id},'tests',this)">🧪 Tests</button>
+      <button class="section-tab" onclick="switchTab(${c.id},'doubts',this)">💬 Doubts</button>
+    </div>
+ 
+    <!-- Content Tab -->
+    <div class="tab-panel active" id="tab-${c.id}-content">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Course Curriculum</span></div>
+        <div class="card-body">
+          ${['Introduction & Setup','Core Concepts Deep Dive','Hands-on Projects','Advanced Techniques','Final Project'].map((topic,i)=>`
+            <div style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--border);${i===4?'border-bottom:none':''}">
+              <div style="width:32px;height:32px;border-radius:50%;background:${i < Math.ceil(c.progress/20) ? 'var(--teal)' : 'var(--chalk)'};display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:${i < Math.ceil(c.progress/20) ? 'var(--navy)' : 'var(--slate)'};flex-shrink:0">${i < Math.ceil(c.progress/20) ? '✓' : i+1}</div>
+              <div style="flex:1">
+                <div style="font-size:14px;font-weight:600;color:${i < Math.ceil(c.progress/20) ? 'var(--slate2)' : 'var(--text)'};${i < Math.ceil(c.progress/20) ? 'text-decoration:line-through' : ''}">${topic}</div>
+                <div style="font-size:12px;color:var(--slate);margin-top:2px">${['2 videos, 1 quiz','3 videos, 1 assignment','4 videos, 2 assignments','3 videos, 1 quiz','1 project'][i]}</div>
+              </div>
+              <span class="badge ${i < Math.ceil(c.progress/20) ? 'badge-teal' : i===Math.ceil(c.progress/20) ? 'badge-amber' : 'badge-navy'}">${i < Math.ceil(c.progress/20) ? 'Done' : i===Math.ceil(c.progress/20) ? 'In Progress' : 'Locked'}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+ 
+    <!-- Assignments Tab -->
+    <div class="tab-panel" id="tab-${c.id}-assignments">
+      ${c.assignments.length === 0 ? `<div class="empty-state"><div class="empty-state-icon">📭</div><div class="empty-state-title">No assignments yet</div><div class="empty-state-desc">Your teacher hasn't posted any assignments for this course yet.</div></div>` :
+      c.assignments.map(a => `
+        <div class="assignment-item">
+          <div class="assignment-icon"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:700;color:var(--text)">${a.title}</div>
+            <div class="assignment-meta">Due: ${a.due}</div>
+            ${a.score !== null ? `<div style="margin-top:6px;font-size:13px;font-weight:600;color:var(--teal)">Score: ${a.score}/100 &nbsp;·&nbsp; <span style="color:var(--slate2);font-weight:400">${a.feedback}</span></div>` : ''}
+            <div class="assignment-actions">
+              ${a.status === 'not-started' ? `<button class="btn btn-primary btn-sm" onclick="toast('Assignment opened!')">Start Assignment</button>` : ''}
+              ${a.status === 'pending' ? `<button class="btn btn-amber btn-sm" onclick="toast('Submission uploaded!')">Submit Work</button>` : ''}
+              ${a.status === 'submitted' ? `<span class="badge badge-teal">✓ Submitted & Graded</span>` : ''}
+            </div>
+          </div>
+          <span class="badge ${a.status==='submitted'?'badge-teal':a.status==='pending'?'badge-amber':'badge-navy'}">${a.status==='submitted'?'Graded':a.status==='pending'?'Submitted':'Not Started'}</span>
+        </div>
+      `).join('')}
+    </div>
+ 
+    <!-- Tests Tab -->
+    <div class="tab-panel" id="tab-${c.id}-tests">
+      ${c.tests.length === 0 ? `<div class="empty-state"><div class="empty-state-icon">🧪</div><div class="empty-state-title">No tests yet</div><div class="empty-state-desc">Tests will appear here once your teacher posts them.</div></div>` :
+      c.tests.map(t => `
+        <div class="assignment-item">
+          <div class="assignment-icon" style="background:rgba(124,111,255,.1)"><svg viewBox="0 0 24 24" fill="#7C6FFF"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg></div>
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:700;color:var(--text)">${t.title}</div>
+            <div class="assignment-meta">Date: ${t.date}</div>
+            ${t.score !== null ? `
+              <div style="margin-top:8px">
+                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px"><span>Score</span><span style="color:${t.score>=75?'var(--teal)':'var(--rose)'}">${t.score}/${t.total}</span></div>
+                <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${t.score}%;background:${t.score>=75?'var(--teal)':'var(--rose)'}"></div></div>
+              </div>` : '<div style="margin-top:6px"><button class="btn btn-primary btn-sm" onclick="toast(\'Test started! Good luck!\')">Take Test</button></div>'}
+          </div>
+          <span class="badge ${t.score!==null?'badge-teal':'badge-amber'}">${t.score!==null?'Completed':'Upcoming'}</span>
+        </div>
+      `).join('')}
+    </div>
+ 
+    <!-- Doubts Tab -->
+    <div class="tab-panel" id="tab-${c.id}-doubts">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:16px">
+        <button class="btn btn-primary btn-sm" onclick="document.getElementById('doubt-course-select').value='${c.title}';openModal('ask-doubt-modal')">+ Ask a Doubt</button>
+      </div>
+      ${c.doubts.length === 0 ? `<div class="empty-state"><div class="empty-state-icon">💬</div><div class="empty-state-title">No doubts yet</div><div class="empty-state-desc">Ask your first question and your teacher will respond shortly.</div></div>` :
+      c.doubts.map(d => `
+        <div class="doubt-item">
+          <div class="doubt-meta">${d.student} asked</div>
+          <div class="doubt-q">${d.question}</div>
+          ${d.answered ? `<div class="doubt-answer"><div class="doubt-answer-label">Teacher's Answer</div>${d.answer}</div>` : `<span class="badge badge-amber">⏳ Awaiting answer</span>`}
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+ 
+function switchTab(courseId, tab, btn) {
+  const container = document.getElementById(`course-tabs-${courseId}`);
+  container.querySelectorAll('.section-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll(`[id^="tab-${courseId}-"]`).forEach(p => p.classList.remove('active'));
+  document.getElementById(`tab-${courseId}-${tab}`).classList.add('active');
+}
+ 
+// =====================================================
+//  STUDENT: DOUBTS
+// =====================================================
+function renderAllDoubts() {
+  const el = document.getElementById('all-doubts-list');
+  if (allDoubts.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-state-icon">💬</div><div class="empty-state-title">No doubts yet</div><div class="empty-state-desc">Ask a question in any course and it will appear here.</div></div>`;
+    return;
+  }
+  el.innerHTML = allDoubts.map(d => `
+    <div class="doubt-item">
+      <div class="doubt-meta" style="display:flex;gap:8px;align-items:center"><span class="badge badge-purple">${d.course}</span> · You asked</div>
+      <div class="doubt-q">${d.question}</div>
+      ${d.answered ? `<div class="doubt-answer"><div class="doubt-answer-label">Teacher's Answer</div>${d.answer}</div>` : `<span class="badge badge-amber">⏳ Awaiting answer</span>`}
+    </div>
+  `).join('');
+}
+ 
+function submitDoubt() {
+  const text = document.getElementById('doubt-text').value;
+  const course = document.getElementById('doubt-course-select').value;
+  if (!text.trim()) { toast('Please write your question.'); return; }
+  allDoubts.push({ id: Date.now(), courseId:1, student:'You', question:text, answer:null, answered:false, course });
+  renderAllDoubts();
+  closeModal('ask-doubt-modal');
+  document.getElementById('doubt-text').value = '';
+  toast('Doubt submitted! Your teacher will respond soon.');
+}
+ 
+// =====================================================
+//  TEACHER
+// =====================================================
+function renderTeacherCourses() {
+  const grid = document.getElementById('teacher-courses-grid');
+  const teacherCourses = courses.slice(0,4);
+  grid.innerHTML = teacherCourses.map(c => `
+    <div class="course-card">
+      <div class="course-banner" style="background:${BANNERS[c.banner]}">
+        <span class="course-banner-emoji">${c.emoji}</span>
+      </div>
+      <div class="course-card-body">
+        <div class="course-title">${c.title}</div>
+        <div class="course-teacher">${c.institute}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
+          <div style="background:var(--chalk);border-radius:8px;padding:10px;text-align:center">
+            <div style="font-family:'Outfit',sans-serif;font-size:22px;font-weight:800;color:var(--text)">${Math.floor(Math.random()*25)+10}</div>
+            <div style="font-size:11px;color:var(--slate);margin-top:2px">Students</div>
+          </div>
+          <div style="background:var(--chalk);border-radius:8px;padding:10px;text-align:center">
+            <div style="font-family:'Outfit',sans-serif;font-size:22px;font-weight:800;color:var(--amber)">${c.assignments.filter(a=>a.status==='pending').length + c.assignments.filter(a=>a.status==='submitted').length}</div>
+            <div style="font-size:11px;color:var(--slate);margin-top:2px">Pending Reviews</div>
+          </div>
+        </div>
+      </div>
+      <div class="course-card-footer">
+        <span class="badge badge-purple">${c.category}</span>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-ghost btn-sm" onclick="toast('Course editor coming soon!')">Edit</button>
+          <button class="btn btn-primary btn-sm" onclick="toast('Submissions opened!')">Review</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+ 
+const submissions = [
+  {id:1,student:'Riya Sharma',course:'React Fundamentals',assignment:'Todo App with Hooks',submitted:'June 17',status:'pending',text:'I built a todo app using useState and useEffect hooks. The app supports adding, deleting, and marking todos as complete.'},
+  {id:2,student:'Aarav Singh',course:'Python Basics',assignment:'Basic Calculator',submitted:'June 16',status:'pending',text:'Created a command-line calculator that handles addition, subtraction, multiplication, and division with error handling.'},
+  {id:3,student:'Kabir Nair',course:'React Fundamentals',assignment:'Context API Project',submitted:'June 15',status:'graded',grade:88,feedback:'Excellent use of context!'},
+  {id:4,student:'Neha Kapoor',course:'Data Science Intro',assignment:'EDA on Titanic Dataset',submitted:'June 14',status:'pending',text:'Performed EDA including missing value analysis, correlation heatmap, and survival rate visualization by class and gender.'},
+];
+ 
+function renderTeacherSubmissions() {
+  const el = document.getElementById('teacher-all-submissions');
+  const recEl = document.getElementById('teacher-recent-submissions');
+ 
+  const rows = (data) => data.map((s,i) => `
+    <div class="submission-row">
+      <div class="avatar-sm" style="background:${['#7C6FFF','#00C9A7','#F5A623','#FF6B6B'][i%4]}">${s.student.split(' ').map(w=>w[0]).join('')}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13.5px;font-weight:700;color:var(--text)">${s.student}</div>
+        <div style="font-size:12px;color:var(--slate)">${s.assignment} · ${s.course}</div>
+      </div>
+      <div style="font-size:12px;color:var(--slate);margin-right:8px">${s.submitted}</div>
+      ${s.status === 'pending' ? `<button class="btn btn-primary btn-sm" onclick="openSubmissionReview(${i})">Review</button>` : `<span class="badge badge-teal">✓ Graded ${s.grade}/100</span>`}
+    </div>
+  `).join('');
+ 
+  if (recEl) recEl.innerHTML = rows(submissions.slice(0,3));
+  if (el) el.innerHTML = rows(submissions);
+}
+ 
+function openSubmissionReview(idx) {
+  activeSubmissionIndex = idx;
+  document.getElementById('submission-preview-text').textContent = submissions[idx].text || 'No preview available.';
+  openModal('mark-submission-modal');
+}
+ 
+function saveSubmissionReview() {
+  const grade = document.getElementById('submission-grade').value;
+  const fb = document.getElementById('submission-feedback').value;
+  if (!grade) { toast('Please enter a grade.'); return; }
+  submissions[activeSubmissionIndex].status = 'graded';
+  submissions[activeSubmissionIndex].grade = parseInt(grade);
+  submissions[activeSubmissionIndex].feedback = fb;
+  renderTeacherSubmissions();
+  closeModal('mark-submission-modal');
+  toast(`Submission graded: ${grade}/100`);
+  document.getElementById('submission-grade').value = '';
+  document.getElementById('submission-feedback').value = '';
+}
+ 
+const teacherDoubts = [
+  {id:1,student:'Riya Sharma',course:'React Fundamentals',question:'How does useEffect dependency array work exactly?',answered:false,date:'June 17'},
+  {id:2,student:'Aarav Singh',course:'React Fundamentals',question:'When should I use useState vs useReducer?',answered:false,date:'June 16'},
+  {id:3,student:'Kabir Nair',course:'Python Basics',question:'What is the difference between a list and tuple?',answered:false,date:'June 15'},
+  {id:4,student:'Neha Kapoor',course:'Data Science Intro',question:'How do I handle NaN values in Pandas?',answered:true,answer:'Use df.dropna() to remove or df.fillna(value) to fill NaN values.',date:'June 14'},
+];
+ 
+function renderTeacherDoubts() {
+  const allEl = document.getElementById('teacher-doubts-list');
+  const pendingEl = document.getElementById('teacher-pending-doubts');
+ 
+  const renderList = (data) => data.map((d,i) => `
+    <div class="doubt-item">
+      <div class="doubt-meta"><strong>${d.student}</strong> · ${d.course} · ${d.date}</div>
+      <div class="doubt-q">${d.question}</div>
+      ${d.answered
+        ? `<div class="doubt-answer"><div class="doubt-answer-label">Your Answer</div>${d.answer}</div>`
+        : `<button class="btn btn-primary btn-sm" style="margin-top:10px" onclick="openDoubtAnswer(${i})">Answer This</button>`}
+    </div>
+  `).join('');
+ 
+  if (allEl) allEl.innerHTML = renderList(teacherDoubts);
+  if (pendingEl) pendingEl.innerHTML = renderList(teacherDoubts.filter(d=>!d.answered).slice(0,3));
+}
+ 
+function openDoubtAnswer(idx) {
+  activeDoubtIndex = idx;
+  document.getElementById('doubt-question-preview').textContent = teacherDoubts[idx].question;
+  document.getElementById('doubt-meta-preview').textContent = `${teacherDoubts[idx].student} · ${teacherDoubts[idx].course}`;
+  openModal('answer-doubt-modal');
+}
+ 
+function saveDoubtAnswer() {
+  const ans = document.getElementById('doubt-answer-text').value;
+  if (!ans.trim()) { toast('Please write an answer.'); return; }
+  teacherDoubts[activeDoubtIndex].answered = true;
+  teacherDoubts[activeDoubtIndex].answer = ans;
+  renderTeacherDoubts();
+  closeModal('answer-doubt-modal');
+  document.getElementById('doubt-answer-text').value = '';
+  toast('Answer posted successfully!');
+}
+ 
+function addNewCourse() {
+  const title = document.getElementById('new-course-title').value;
+  const desc = document.getElementById('new-course-desc').value;
+  const skillsRaw = document.getElementById('new-course-skills').value;
+  const category = document.getElementById('new-course-category').value;
+  if (!title.trim()) { toast('Please enter a course title.'); return; }
+  const newCourse = {
+    id: courses.length+1, title, teacher: currentUser.name,
+    institute: 'My Institute', progress: 0,
+    emoji: EMOJIS[Math.floor(Math.random()*EMOJIS.length)],
+    banner: Math.floor(Math.random()*BANNERS.length),
+    category, desc: desc || 'A new course.',
+    skills: skillsRaw ? skillsRaw.split(',').map(s=>s.trim()).filter(Boolean) : ['Skill 1'],
+    assignments: [], tests: [], doubts: []
+  };
+  courses.push(newCourse);
+  renderTeacherCourses();
+  closeModal('add-course-modal');
+  ['new-course-title','new-course-desc','new-course-skills'].forEach(id => document.getElementById(id).value = '');
+  toast(`Course "${title}" created!`);
+}
+ 
+// =====================================================
+//  ADMIN
+// =====================================================
+function renderUsersTable(filter = 'all') {
+  const tbody = document.getElementById('users-table-body');
+  const data = filter === 'all' ? users : users.filter(u=>u.role===filter);
+  tbody.innerHTML = data.map(u => `
+    <tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="avatar-sm" style="background:${u.role==='student'?'var(--teal)':'#7C6FFF'}">${u.name.split(' ').map(w=>w[0]).join('')}</div>
+          <span style="font-weight:600">${u.name}</span>
+        </div>
+      </td>
+      <td><span class="badge ${u.role==='student'?'badge-teal':'badge-purple'}">${u.role.charAt(0).toUpperCase()+u.role.slice(1)}</span></td>
+      <td style="color:var(--slate)">${u.email}</td>
+      <td><span class="online-dot ${u.status}"></span>${u.status.charAt(0).toUpperCase()+u.status.slice(1)}</td>
+      <td style="color:var(--slate)">${u.joined}</td>
+      <td>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-ghost btn-sm" onclick="toast('Viewing ${u.name} profile...')">View</button>
+          <button class="btn btn-danger btn-sm" onclick="removeUser(${u.id})">Remove</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+ 
+function filterUsers(role) { renderUsersTable(role); }
+ 
+function removeUser(id) {
+  const idx = users.findIndex(u=>u.id===id);
+  if (idx !== -1) {
+    const name = users[idx].name;
+    users.splice(idx,1);
+    renderUsersTable();
+    toast(`${name} removed from platform.`);
+  }
+}
+ 
+function renderIssues() {
+  const el = document.getElementById('issues-list');
+  el.innerHTML = issues.map((iss,i) => `
+    <div class="issue-item">
+      <div class="issue-icon" style="background:${iss.priority==='critical'?'rgba(255,107,107,.15)':iss.priority==='high'?'rgba(245,166,35,.15)':'rgba(124,111,255,.15)'}">
+        <span style="font-size:18px">${iss.priority==='critical'?'🔴':iss.priority==='high'?'🟠':'🟡'}</span>
+      </div>
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-size:14px;font-weight:700;color:var(--text)">${iss.title}</span>
+          <span class="badge ${iss.priority==='critical'?'badge-rose':iss.priority==='high'?'badge-amber':'badge-purple'}">${iss.priority}</span>
+          ${iss.resolved ? '<span class="badge badge-teal">Resolved</span>' : ''}
+        </div>
+        <div style="font-size:12px;color:var(--slate);margin-top:3px">Reported by ${iss.user} · ${iss.date}</div>
+        <div style="font-size:13px;color:var(--slate2);margin-top:6px;line-height:1.6">${iss.desc}</div>
+        ${!iss.resolved ? `<div style="margin-top:10px"><button class="btn btn-primary btn-sm" onclick="openIssueResolve(${i})">Resolve Issue</button></div>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+ 
+function openIssueResolve(idx) {
+  activeIssueIndex = idx;
+  const iss = issues[idx];
+  document.getElementById('issue-preview').innerHTML = `
+    <div style="font-size:12px;font-weight:700;color:var(--slate);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px">${iss.priority.toUpperCase()} ISSUE</div>
+    <div style="font-size:15px;font-weight:700;color:var(--text)">${iss.title}</div>
+    <div style="font-size:13px;color:var(--slate2);margin-top:6px">${iss.desc}</div>
+  `;
+  openModal('resolve-issue-modal');
+}
+ 
+function resolveIssue() {
+  const note = document.getElementById('issue-resolution').value;
+  if (!note.trim()) { toast('Please add a resolution note.'); return; }
+  issues[activeIssueIndex].resolved = true;
+  renderIssues();
+  closeModal('resolve-issue-modal');
+  document.getElementById('issue-resolution').value = '';
+  toast('Issue marked as resolved!');
+}
+ 
+// =====================================================
+//  MODAL HELPERS
+// =====================================================
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+// Close on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.classList.remove('open');
+  });
+});
+ 
+// =====================================================
+//  TOAST
+// =====================================================
+function toast(msg, color) {
+  const container = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  if (color) el.style.borderLeftColor = color;
+  el.innerHTML = `<span>✦</span> ${msg}`;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.style.animation = 'slideOut .25s ease forwards';
+    setTimeout(() => el.remove(), 260);
+  }, 3000);
+}
+ 
+// =====================================================
+//  ICONS
+// =====================================================
+function iconHome() { return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`; }
+function iconBook() { return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>`; }
+function iconMsg() { return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>`; }
+function iconUser() { return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`; }
+function iconCheck() { return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>`; }
+function iconAlert() { return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`; }
+ 
+// Init
+switchRole('student');

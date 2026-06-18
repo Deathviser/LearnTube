@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LearnTube — Learn Without Limits</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./CSS/main.css">
+<link rel="stylesheet" href="./CSS/auth.css">
+<link rel="stylesheet" href="./CSS/layout.css">
+<link rel="stylesheet" href="./CSS/dashboard.css">
+<link rel="stylesheet" href="./CSS/courses.css">
+<link rel="stylesheet" href="./CSS/admin.css">
+<link rel="stylesheet" href="./CSS/responsive.css">
+</head>
+<body>
+
+<!-- Toast Container -->
+<div id="toast-container"></div>
+
+<!-- ==================== AUTH ==================== -->
+<div id="auth-container">
+  <div class="auth-bg-art">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+  </div>
+
+  <!-- LEFT PANEL -->
+  <div class="auth-left">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <div class="auth-logo-text">Learn<span>Tube</span></div>
+    </div>
+    <h1 class="auth-tagline">Learn Smarter,<br><em>Grow Faster.</em></h1>
+    <p class="auth-sub">A unified learning platform connecting students, teachers, and administrators through structured courses, real-time feedback, and progress tracking.</p>
+    <div class="auth-stats">
+      <div>
+        <div class="auth-stat-num">2,400+</div>
+        <div class="auth-stat-label">Active Students</div>
+      </div>
+      <div>
+        <div class="auth-stat-num">140+</div>
+        <div class="auth-stat-label">Expert Teachers</div>
+      </div>
+      <div>
+        <div class="auth-stat-num">320</div>
+        <div class="auth-stat-label">Courses Available</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL: LOGIN -->
+  <div class="auth-right" id="auth-login-panel">
+    <div class="auth-card">
+      <!-- Role Tabs -->
+      <div class="role-tabs">
+        <button class="role-tab active" data-role="student" onclick="switchRole('student')">Student</button>
+        <button class="role-tab" data-role="teacher" onclick="switchRole('teacher')">Teacher</button>
+        <button class="role-tab" data-role="admin" onclick="switchRole('admin')">Admin</button>
+      </div>
+
+      <h2 class="auth-title" id="login-title">Welcome back, Student</h2>
+      <p class="auth-desc" id="login-desc">Log in to continue your learning journey</p>
+
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input class="form-input" type="email" id="login-email" placeholder="you@email.com" value="student@learntube.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" id="login-password" placeholder="••••••••" value="password">
+      </div>
+
+      <button class="btn btn-primary btn-w-full btn-lg mt-16" onclick="handleLogin()">Sign In</button>
+
+      <div class="auth-switch mt-12">
+        Don't have an account? <a onclick="showSignup()" id="signup-link">Create one</a>
+      </div>
+      <div id="admin-note" class="hidden mt-8" style="text-align:center;font-size:12px;color:rgba(255,255,255,.3);">Admin accounts are managed by the platform.</div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL: SIGNUP -->
+  <div class="auth-right hidden" id="auth-signup-panel">
+    <div class="auth-card">
+      <div class="role-tabs">
+        <button class="role-tab active" data-role="student" onclick="switchSignupRole('student')">Student</button>
+        <button class="role-tab" data-role="teacher" onclick="switchSignupRole('teacher')">Teacher</button>
+      </div>
+
+      <h2 class="auth-title">Create Account</h2>
+      <p class="auth-desc" id="signup-desc">Join LearnTube as a Student</p>
+
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input class="form-input" type="text" id="signup-name" placeholder="Your full name">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input class="form-input" type="email" id="signup-email" placeholder="you@email.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone Number</label>
+        <input class="form-input" type="tel" id="signup-phone" placeholder="+91 98765 43210">
+      </div>
+      <div class="form-group hidden" id="signup-institute-group">
+        <label class="form-label">Institute Name</label>
+        <input class="form-input" type="text" id="signup-institute" placeholder="Your current institute">
+      </div>
+
+      <button class="btn btn-primary btn-w-full btn-lg mt-8" onclick="handleSignup()">Create Account</button>
+      <div class="auth-switch mt-12">Already have an account? <a onclick="showLogin()">Sign in</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== APP SHELL ==================== -->
+<div id="app-shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        </div>
+        <div class="sidebar-logo-text">Learn<span>Tube</span></div>
+      </div>
+    </div>
+    <div class="sidebar-user">
+      <div class="sidebar-avatar" id="sb-avatar">S</div>
+      <div class="sidebar-user-info">
+        <div class="sidebar-user-name" id="sb-name">Student Name</div>
+        <div class="sidebar-user-role" id="sb-role">Student</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav" id="sidebar-nav"></nav>
+    <div class="sidebar-footer">
+      <button class="btn btn-ghost btn-w-full btn-sm" onclick="handleLogout()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        Log Out
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-content">
+    <div class="topbar">
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-right">
+        <div class="topbar-search">
+          <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M16.65 16.65A7.5 7.5 0 1116.65 2a7.5 7.5 0 010 14.65z" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+          <input type="text" placeholder="Search...">
+        </div>
+        <button class="topbar-icon-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <div class="notif-dot"></div>
+        </button>
+      </div>
+    </div>
+
+    <!-- ====== STUDENT PAGES ====== -->
+    <div id="student-pages">
+      <!-- Dashboard -->
+      <div class="page" id="page-student-dashboard">
+        <div class="stats-grid mt-8">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(0,201,167,.12)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#00C9A7" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            </div>
+            <div class="stat-label">Enrolled Courses</div>
+            <div class="stat-value">5</div>
+            <div class="stat-change up">↑ 2 this month</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(124,111,255,.12)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#7C6FFF" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            </div>
+            <div class="stat-label">Hours Studied</div>
+            <div class="stat-value">84</div>
+            <div class="stat-change up">↑ 12 this week</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(245,166,35,.12)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#F5A623" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+            </div>
+            <div class="stat-label">Assignments Due</div>
+            <div class="stat-value">3</div>
+            <div class="stat-change down">2 overdue</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(255,107,107,.12)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#FF6B6B" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            </div>
+            <div class="stat-label">Avg. Score</div>
+            <div class="stat-value">87%</div>
+            <div class="stat-change up">↑ 5% from last</div>
+          </div>
+        </div>
+
+        <div style="margin-top:24px" class="two-col">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Continue Learning</span></div>
+            <div class="card-body">
+              <div id="continue-learning-list"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Recent Activity</span></div>
+            <div class="card-body">
+              <div style="display:flex;flex-direction:column;gap:14px">
+                <div style="display:flex;gap:12px;align-items:flex-start">
+                  <div style="width:8px;height:8px;border-radius:50%;background:var(--teal);margin-top:5px;flex-shrink:0"></div>
+                  <div><div style="font-size:13.5px;font-weight:600;color:var(--text)">Submitted Assignment 2</div><div style="font-size:12px;color:var(--slate)">React Fundamentals · 2h ago</div></div>
+                </div>
+                <div style="display:flex;gap:12px;align-items:flex-start">
+                  <div style="width:8px;height:8px;border-radius:50%;background:#7C6FFF;margin-top:5px;flex-shrink:0"></div>
+                  <div><div style="font-size:13.5px;font-weight:600;color:var(--text)">Completed Quiz 3</div><div style="font-size:12px;color:var(--slate)">Python Basics · Yesterday</div></div>
+                </div>
+                <div style="display:flex;gap:12px;align-items:flex-start">
+                  <div style="width:8px;height:8px;border-radius:50%;background:var(--amber);margin-top:5px;flex-shrink:0"></div>
+                  <div><div style="font-size:13.5px;font-weight:600;color:var(--text)">Asked a Doubt</div><div style="font-size:12px;color:var(--slate)">Data Science Intro · 2 days ago</div></div>
+                </div>
+                <div style="display:flex;gap:12px;align-items:flex-start">
+                  <div style="width:8px;height:8px;border-radius:50%;background:var(--rose);margin-top:5px;flex-shrink:0"></div>
+                  <div><div style="font-size:13.5px;font-weight:600;color:var(--text)">Enrolled in new course</div><div style="font-size:12px;color:var(--slate)">UX Design Basics · 3 days ago</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- My Courses -->
+      <div class="page" id="page-student-courses">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+          <div>
+            <h2 style="font-family:'Outfit',sans-serif;font-size:22px;font-weight:800">My Courses</h2>
+            <p style="font-size:13px;color:var(--slate);margin-top:3px">Browse and continue your enrolled courses</p>
+          </div>
+        </div>
+        <div class="courses-grid" id="courses-grid"></div>
+      </div>
+
+      <!-- Course Detail -->
+      <div class="page" id="page-course-detail">
+        <button class="btn btn-ghost btn-sm" onclick="goBack()" style="margin-bottom:20px">
+          ← Back to Courses
+        </button>
+        <div id="course-detail-content"></div>
+      </div>
+
+      <!-- Doubts -->
+      <div class="page" id="page-student-doubts">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+          <div>
+            <h2 style="font-family:'Outfit',sans-serif;font-size:22px;font-weight:800">My Doubts</h2>
+            <p style="font-size:13px;color:var(--slate);margin-top:3px">Questions you've asked across all courses</p>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('ask-doubt-modal')">+ Ask a Doubt</button>
+        </div>
+        <div id="all-doubts-list"></div>
+      </div>
+    </div>
+
+    <!-- ====== TEACHER PAGES ====== -->
+    <div id="teacher-pages" class="hidden">
+      <!-- Dashboard -->
+      <div class="page" id="page-teacher-dashboard">
+        <div class="stats-grid mt-8">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(124,111,255,.12)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#7C6FFF" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            </div>
+            <div class="stat-label">My Courses</div>
+            <div class="stat-value">4</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(0,201,167,.12)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#00C9A7" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+            </div>
+            <div class="stat-label">Total Students</div>
+            <div class="stat-value">127</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(245,166,35,.12)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#F5A623" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+            </div>
+            <div class="stat-label">Pending Reviews</div>
+            <div class="stat-value">18</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(255,107,107,.12)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#FF6B6B" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+            </div>
+            <div class="stat-label">Unanswered Doubts</div>
+            <div class="stat-value">7</div>
+          </div>
+        </div>
+
+        <div style="margin-top:24px" class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Recent Submissions</span>
+              <button class="btn btn-ghost btn-sm" onclick="navTo('teacher-submissions')">View All</button>
+            </div>
+            <div class="card-body" id="teacher-recent-submissions"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Pending Doubts</span>
+              <button class="btn btn-ghost btn-sm" onclick="navTo('teacher-doubts')">View All</button>
+            </div>
+            <div class="card-body" id="teacher-pending-doubts"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- My Courses (Teacher) -->
+      <div class="page" id="page-teacher-courses">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+          <div>
+            <h2 style="font-family:'Outfit',sans-serif;font-size:22px;font-weight:800">My Courses</h2>
+            <p style="font-size:13px;color:var(--slate);margin-top:3px">Courses you manage and teach</p>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('add-course-modal')">+ Add New Course</button>
+        </div>
+        <div class="courses-grid" id="teacher-courses-grid"></div>
+      </div>
+
+      <!-- Submissions -->
+      <div class="page" id="page-teacher-submissions">
+        <h2 style="font-family:'Outfit',sans-serif;font-size:22px;font-weight:800;margin-bottom:20px">Student Submissions</h2>
+        <div class="card">
+          <div class="card-header"><span class="card-title">All Submissions</span></div>
+          <div class="card-body" id="teacher-all-submissions"></div>
+        </div>
+      </div>
+
+      <!-- Teacher Doubts -->
+      <div class="page" id="page-teacher-doubts">
+        <h2 style="font-family:'Outfit',sans-serif;font-size:22px;font-weight:800;margin-bottom:20px">Student Doubts</h2>
+        <div id="teacher-doubts-list"></div>
+      </div>
+    </div>
+
+    <!-- ====== ADMIN PAGES ====== -->
+    <div id="admin-pages" class="hidden">
+      <!-- Dashboard -->
+      <div class="page" id="page-admin-dashboard">
+        <div class="stats-grid mt-8">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(245,166,35,.12)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#F5A623" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+            </div>
+            <div class="stat-label">Total Users</div>
+            <div class="stat-value">2,568</div>
+            <div class="stat-change up">↑ 143 this month</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(0,201,167,.12)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#00C9A7" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+            </div>
+            <div class="stat-label">Currently Online</div>
+            <div class="stat-value">314</div>
+            <div class="stat-change up">↑ Active now</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(124,111,255,.12)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#7C6FFF" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            </div>
+            <div class="stat-label">Total Courses</div>
+            <div class="stat-value">320</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(255,107,107,.12)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#FF6B6B" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+            </div>
+            <div class="stat-label">Open Issues</div>
+            <div class="stat-value">12</div>
+            <div class="stat-change down">3 critical</div>
+          </div>
+        </div>
+
+        <div style="margin-top:24px" class="two-col">
+          <div class="card" style="grid-column:1/3">
+            <div class="card-header">
+              <span class="card-title">User Breakdown</span>
+            </div>
+            <div class="card-body">
+              <div style="display:flex;gap:32px;align-items:center">
+                <div style="flex:1">
+                  <div style="margin-bottom:12px">
+                    <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:5px">
+                      <span>Students</span><span style="color:var(--teal)">2,400 (93.5%)</span>
+                    </div>
+                    <div class="progress-bar-track"><div class="progress-bar-fill" style="width:93.5%;background:var(--teal)"></div></div>
+                  </div>
+                  <div style="margin-bottom:12px">
+                    <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:5px">
+                      <span>Teachers</span><span style="color:#7C6FFF">168 (6.5%)</span>
+                    </div>
+                    <div class="progress-bar-track"><div class="progress-bar-fill" style="width:6.5%;background:#7C6FFF"></div></div>
+                  </div>
+                  <div style="margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                    <div style="background:rgba(0,201,167,.08);border-radius:10px;padding:14px">
+                      <div style="font-size:11px;font-weight:700;color:var(--teal2);letter-spacing:.4px;text-transform:uppercase">Online Students</div>
+                      <div style="font-family:'Outfit',sans-serif;font-size:26px;font-weight:800;color:var(--text);margin-top:4px">291</div>
+                    </div>
+                    <div style="background:rgba(124,111,255,.08);border-radius:10px;padding:14px">
+                      <div style="font-size:11px;font-weight:700;color:#7C6FFF;letter-spacing:.4px;text-transform:uppercase">Online Teachers</div>
+                      <div style="font-family:'Outfit',sans-serif;font-size:26px;font-weight:800;color:var(--text);margin-top:4px">23</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Users -->
+      <div class="page" id="page-admin-users">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+          <div>
+            <h2 style="font-family:'Outfit',sans-serif;font-size:22px;font-weight:800">Registered Users</h2>
+            <p style="font-size:13px;color:var(--slate);margin-top:3px">All students and teachers on the platform</p>
+          </div>
+          <div style="display:flex;gap:8px">
+            <select class="form-input-light" style="padding:8px 12px;font-size:13px;width:auto" onchange="filterUsers(this.value)">
+              <option value="all">All Roles</option>
+              <option value="student">Students</option>
+              <option value="teacher">Teachers</option>
+            </select>
+          </div>
+        </div>
+        <div class="card">
+          <div style="overflow-x:auto">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Role</th>
+                  <th>Email</th>
+                  <th>Status</th>
+                  <th>Joined</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="users-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Issues -->
+      <div class="page" id="page-admin-issues">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+          <div>
+            <h2 style="font-family:'Outfit',sans-serif;font-size:22px;font-weight:800">Platform Issues</h2>
+            <p style="font-size:13px;color:var(--slate);margin-top:3px">Reported issues waiting for resolution</p>
+          </div>
+        </div>
+        <div id="issues-list"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- Ask Doubt Modal -->
+<div class="modal-overlay" id="ask-doubt-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">Ask a Doubt</h3>
+      <button class="modal-close" onclick="closeModal('ask-doubt-modal')">✕</button>
+    </div>
+    <div class="form-group-light">
+      <label class="form-label-light">Select Course</label>
+      <select class="form-input-light" id="doubt-course-select">
+        <option>React Fundamentals</option>
+        <option>Python Basics</option>
+        <option>Data Science Intro</option>
+      </select>
+    </div>
+    <div class="form-group-light">
+      <label class="form-label-light">Your Question</label>
+      <textarea class="form-input-light" id="doubt-text" placeholder="Describe your doubt clearly..."></textarea>
+    </div>
+    <button class="btn btn-primary btn-w-full" onclick="submitDoubt()">Submit Doubt</button>
+  </div>
+</div>
+
+<!-- Add Course Modal (Teacher) -->
+<div class="modal-overlay" id="add-course-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">Create New Course</h3>
+      <button class="modal-close" onclick="closeModal('add-course-modal')">✕</button>
+    </div>
+    <div class="form-group-light">
+      <label class="form-label-light">Course Title</label>
+      <input class="form-input-light" type="text" id="new-course-title" placeholder="e.g. Advanced JavaScript">
+    </div>
+    <div class="form-group-light">
+      <label class="form-label-light">Description</label>
+      <textarea class="form-input-light" id="new-course-desc" placeholder="What will students learn?"></textarea>
+    </div>
+    <div class="form-group-light">
+      <label class="form-label-light">Skills Taught (comma separated)</label>
+      <input class="form-input-light" type="text" id="new-course-skills" placeholder="e.g. ES6, Promises, Async/Await">
+    </div>
+    <div class="form-group-light">
+      <label class="form-label-light">Category</label>
+      <select class="form-input-light" id="new-course-category">
+        <option>Programming</option>
+        <option>Design</option>
+        <option>Data Science</option>
+        <option>Mathematics</option>
+        <option>Science</option>
+      </select>
+    </div>
+    <button class="btn btn-primary btn-w-full" onclick="addNewCourse()">Create Course</button>
+  </div>
+</div>
+
+<!-- Mark Submission Modal (Teacher) -->
+<div class="modal-overlay" id="mark-submission-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">Review Submission</h3>
+      <button class="modal-close" onclick="closeModal('mark-submission-modal')">✕</button>
+    </div>
+    <div style="background:var(--chalk);border-radius:10px;padding:16px;margin-bottom:20px">
+      <div style="font-size:12px;font-weight:700;color:var(--slate);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px">Student Submission</div>
+      <div style="font-size:14px;color:var(--text)" id="submission-preview-text">The student's submitted work will appear here for review.</div>
+    </div>
+    <div class="form-group-light">
+      <label class="form-label-light">Grade / Score (out of 100)</label>
+      <input class="form-input-light" type="number" id="submission-grade" placeholder="e.g. 85" min="0" max="100">
+    </div>
+    <div class="form-group-light">
+      <label class="form-label-light">Feedback</label>
+      <textarea class="form-input-light" id="submission-feedback" placeholder="Provide constructive feedback..."></textarea>
+    </div>
+    <button class="btn btn-primary btn-w-full" onclick="saveSubmissionReview()">Save Review</button>
+  </div>
+</div>
+
+<!-- Answer Doubt Modal (Teacher) -->
+<div class="modal-overlay" id="answer-doubt-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">Answer Doubt</h3>
+      <button class="modal-close" onclick="closeModal('answer-doubt-modal')">✕</button>
+    </div>
+    <div style="background:var(--chalk);border-radius:10px;padding:16px;margin-bottom:20px">
+      <div style="font-size:12px;font-weight:700;color:var(--slate);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px">Student's Question</div>
+      <div style="font-size:14px;font-weight:600;color:var(--text)" id="doubt-question-preview"></div>
+      <div style="font-size:12px;color:var(--slate);margin-top:4px" id="doubt-meta-preview"></div>
+    </div>
+    <div class="form-group-light">
+      <label class="form-label-light">Your Answer</label>
+      <textarea class="form-input-light" id="doubt-answer-text" placeholder="Provide a clear and helpful answer..."></textarea>
+    </div>
+    <button class="btn btn-primary btn-w-full" onclick="saveDoubtAnswer()">Post Answer</button>
+  </div>
+</div>
+
+<!-- Resolve Issue Modal (Admin) -->
+<div class="modal-overlay" id="resolve-issue-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">Resolve Issue</h3>
+      <button class="modal-close" onclick="closeModal('resolve-issue-modal')">✕</button>
+    </div>
+    <div id="issue-preview" style="background:var(--chalk);border-radius:10px;padding:16px;margin-bottom:20px"></div>
+    <div class="form-group-light">
+      <label class="form-label-light">Resolution Note</label>
+      <textarea class="form-input-light" id="issue-resolution" placeholder="Describe how this issue was resolved..."></textarea>
+    </div>
+    <button class="btn btn-primary btn-w-full" onclick="resolveIssue()">Mark as Resolved</button>
+  </div>
+</div>
+
+<script src="./js/dashboard.js"></script>
+<script src="./js/api.js"></script>
+<script src="./js/auth.js"></script>
+<script src="./js/navigation.js"></script>
+<script src="./js/courses.js"></script>
+<script src="./js/assignments.js"></script>
+<script src="./js/admin.js"></script>
+<script src="./js/app.js"></script>
+
+</body>
+</html>
